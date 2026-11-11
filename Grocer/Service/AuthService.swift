@@ -16,8 +16,6 @@ protocol AuthServiceProtocol {
 
 class AuthService: AuthServiceProtocol {
 
-    let baseURL =
-        Bundle.main.object(forInfoDictionaryKey: "BASE_URL") as? String
     let apiClient: any APIClientProtocol
 
     init(apiClient: any APIClientProtocol) {
