@@ -21,7 +21,7 @@ struct ContentView: View {
 
     var body: some View {
             if !authManager.isAuthenticated {
-                LoginView()
+                LoginView(apiClient: apiClient)
                     .onAppear {
                         selectedTab = .myLists
                     }

@@ -19,12 +19,17 @@ private struct LayoutConfig {
 
 struct LoginView: View {
     @Environment(AuthManager.self) private var authManager
-    private var authService = AuthService()
+    
+    private var authService: AuthServiceProtocol
     @State private var name: String = ""
     @State private var username: String = ""
     @State private var password: String = ""
     @State private var successLogin: Bool = false
     @State private var isRegistering: Bool = false
+    
+    init(apiClient: any APIClientProtocol){
+        self.authService = AuthService(apiClient: apiClient)
+    }
 
     private var layout: LayoutConfig {
         if successLogin {
