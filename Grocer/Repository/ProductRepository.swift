@@ -17,6 +17,7 @@ class ProductRepository {
     private(set) var currentPage = 1
     private(set) var currentSearchPage = 1
     private(set) var sortedProducts: [Product] = []
+    private(set) var searchResults: [Product] = []
     private(set) var lastSearchTerm = ""
 
     private let productService: any ProductServiceProtocol
@@ -67,6 +68,7 @@ class ProductRepository {
         if productName != lastSearchTerm {
             currentSearchPage = 1
             hasReachedSearchEnd = false
+            searchResults = []
             lastSearchTerm = productName
         }
         guard !hasReachedSearchEnd else { return }
@@ -86,18 +88,8 @@ class ProductRepository {
                 return
             }
 
-            let tempDictionary = newProducts.reduce(into: [UUID: Product]()) {
-                dict,
-                product in
-                dict[product.id] = product
-            }
-
-            self.products = self.products.merging(tempDictionary) { (_, new) in
-                new
-            }
-            self.sortedProducts = self.products.values.sorted {
-                $0.productName < $1.productName
-            }
+            let knownIDs = Set(searchResults.map(\.id))
+            searchResults += newProducts.filter { !knownIDs.contains($0.id) }
 
             currentSearchPage += 1
         } catch {

@@ -17,10 +17,12 @@ struct ProductsView: View {
     var filteredProducts: [Product] {
         if searchString.isEmpty {
             return productRepo.sortedProducts
-        } else {
-            return productRepo.sortedProducts.filter {
-                $0.productName.lowercased().contains(searchString.lowercased())
-            }
+        }
+        if searchString == productRepo.lastSearchTerm && !productRepo.searchResults.isEmpty {
+            return productRepo.searchResults
+        }
+        return productRepo.sortedProducts.filter {
+            $0.productName.lowercased().contains(searchString.lowercased())
         }
     }
     var body: some View {
