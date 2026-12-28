@@ -233,8 +233,8 @@ cron.schedule('0 * * * *', async () => {
 
 app.get('/products', async (req, res)=>{
     try {
-        const page = parseInt(req.query.page) || 1
-        const limit = parseInt(req.query.limit) || 20
+        const page = Math.max(parseInt(req.query.page) || 1, 1)
+        const limit = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 100)
         const offset = (page - 1) * limit
         const productQuery = `SELECT 
                             p.id,
@@ -251,7 +251,7 @@ app.get('/products', async (req, res)=>{
                         ON 
                             p.supermarket = s.id
                         ORDER BY
-                            p.product_name ASC
+                            p.product_name ASC, p.id ASC
                         LIMIT 
                             $1 
                         OFFSET 
@@ -271,8 +271,8 @@ app.get('/search', async (req, res) =>{
         if (typeof req.query.q !== 'string' || !req.query.q.trim()) {
             return res.status(200).send([]);
         }
-        const page = parseInt(req.query.page) || 1
-        const limit = parseInt(req.query.limit) || 20
+        const page = Math.max(parseInt(req.query.page) || 1, 1)
+        const limit = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 100)
         const offset = (page - 1) * limit
         const searchTerm = `%${req.query.q}%`
         const searchQuery = `SELECT 
@@ -292,7 +292,7 @@ app.get('/search', async (req, res) =>{
             WHERE 
                 p.product_name ILIKE $1
             ORDER BY
-                p.product_name ASC
+                p.product_name ASC, p.id ASC
             LIMIT 
                 $2 
             OFFSET 
