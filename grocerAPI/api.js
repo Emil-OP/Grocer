@@ -269,6 +269,12 @@ app.get('/products', async (req, res)=>{
 
 app.get('/search', async (req, res) =>{
     try {
+        if (typeof req.query.q !== 'string' || !req.query.q.trim()) {
+            return res.status(200).send([]);
+        }
+        const page = parseInt(req.query.page) || 1
+        const limit = parseInt(req.query.limit) || 20
+        const offset = (page - 1) * limit
         const searchTerm = `%${req.query.q}%`
         const searchQuery = `SELECT 
                 p.id,
@@ -287,9 +293,12 @@ app.get('/search', async (req, res) =>{
             WHERE 
                 p.product_name ILIKE $1
             ORDER BY
-                p.product_name
-            ASC`
-        const result = await pool.query(searchQuery, [searchTerm])
+                p.product_name ASC
+            LIMIT 
+                $2 
+            OFFSET 
+                $3`
+        const result = await pool.query(searchQuery, [searchTerm,limit,offset])
         res.status(200).send(result.rows)
     } catch (err) {
         console.error("Search error:", err)

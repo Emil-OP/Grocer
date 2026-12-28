@@ -14,7 +14,9 @@ class ProductRepository {
     private(set) var error: Error?
     private(set) var hasReachedEnd = false
     private(set) var currentPage = 1
+    private(set) var currentSearchPage = 1
     private(set) var sortedProducts: [Product] = []
+    private(set) var lastSearchTerm = ""
 
     private let productService: any ProductServiceProtocol
 
@@ -26,7 +28,6 @@ class ProductRepository {
         guard !isLoading && !hasReachedEnd else { return }
         error = nil
         isLoading = true
-
         defer { isLoading = false }
 
         do {
@@ -61,13 +62,20 @@ class ProductRepository {
     }
 
     func searchForProduct(productName: String) async {
-        guard !isLoading else { return }
+        guard !isLoading && !hasReachedEnd else { return }
         error = nil
         isLoading = true
         defer { isLoading = false }
+        if productName != lastSearchTerm {
+            currentSearchPage = 1
+            hasReachedEnd = false
+            lastSearchTerm = productName
+        }
 
         do {
             let newProducts = try await productService.fetchProductByName(
+                page: currentSearchPage,
+                limit: 20,
                 productName: productName
             )
 
@@ -83,6 +91,8 @@ class ProductRepository {
             self.sortedProducts = self.products.values.sorted {
                 $0.productName < $1.productName
             }
+            
+            currentSearchPage += 1
         } catch {
             print("Failed to search products: \(error.localizedDescription)")
         }
