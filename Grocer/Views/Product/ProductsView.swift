@@ -33,7 +33,7 @@ struct ProductsView: View {
                             Task {
                                 if searchString.isEmpty {
                                     await productRepo.loadNextProductPage()
-                                } else {
+                                } else if searchString == productRepo.lastSearchTerm{
                                     await productRepo.searchForProduct(productName: searchString)
                                 }
                             }
@@ -48,15 +48,14 @@ struct ProductsView: View {
             .scrollContentBackground(.hidden)
             .listRowSpacing(-23)
             .searchable(text: $searchString)
-            .onChange(of: searchString) { oldValue, newValue in
-                Task {
-                    //TODO: Implement debouncer for searching. A request is sent to the server on each keypress.
-                    if !newValue.isEmpty {
-                        await productRepo.searchForProduct(
-                            productName: newValue
-                        )
-                    }
+            .task(id: searchString) {
+                guard !searchString.isEmpty else { return }
+                try? await Task.sleep(for: .milliseconds(300))
+                while productRepo.isLoading && !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(50))
                 }
+                guard !Task.isCancelled else { return }
+                await productRepo.searchForProduct(productName: searchString)
             }
             .task {
                 if filteredProducts.isEmpty {
