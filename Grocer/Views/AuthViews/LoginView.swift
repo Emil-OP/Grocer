@@ -258,6 +258,8 @@ struct LoginView: View {
 }
 
 #Preview {
+    
+    @Previewable let manager = AuthManager()
 
-    LoginView().padding().environment(AuthManager())
+    LoginView(apiClient: APIClient(baseURL: .apiBaseURL, tokenProvider: manager)).padding().environment(manager)
 }

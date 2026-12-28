@@ -31,7 +31,11 @@ struct ProductsView: View {
                     .onAppear {
                         if product.id == filteredProducts.last?.id {
                             Task {
-                                await productRepo.loadNextProductPage()
+                                if searchString.isEmpty {
+                                    await productRepo.loadNextProductPage()
+                                } else {
+                                    await productRepo.searchForProduct(productName: searchString)
+                                }
                             }
                         }
                     }

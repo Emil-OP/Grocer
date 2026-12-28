@@ -14,7 +14,7 @@ app.listen(port, ()=>{
 
 const authenticateToken = (req,res,next)=>{
     //TODO: Remove this log after testing
-    console.log("Incoming Headers: ", req.headers);
+    // console.log("Incoming Headers: ", req.headers);
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 
@@ -257,7 +257,6 @@ app.get('/products', async (req, res)=>{
                         OFFSET 
                             $2`
         const result = await pool.query(productQuery,[limit, offset])
-
         res.status(200).send(result.rows)
     } catch (err) {
         console.error("Search error:", err)
@@ -299,6 +298,7 @@ app.get('/search', async (req, res) =>{
             OFFSET 
                 $3`
         const result = await pool.query(searchQuery, [searchTerm,limit,offset])
+        console.log(`Search Page: ${page}`)
         res.status(200).send(result.rows)
     } catch (err) {
         console.error("Search error:", err)
